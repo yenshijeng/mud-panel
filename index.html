@@ -41,7 +41,7 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 #ents span{color:var(--gold);padding:0 4px}#ents span.off{color:var(--dim)}
 #log{overflow-y:auto;padding:8px 14px;font-size:15px;overscroll-behavior:contain}
 #log p{margin:0 0 2px;overflow-wrap:anywhere}
-.c-受傷{color:#e07a5f}.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}
+.c-受傷{color:#e07a5f}.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}.c-公告{color:#10151a;background:var(--gold);border-radius:4px;padding:2px 8px;margin:4px 0!important}.c-管理{color:#9fc3f0}
 #sk{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}#sk:empty{display:none}
 #sk button{flex:none;font-size:15px;min-height:40px;padding:0 10px}#sk button.on{border-color:var(--gate);color:var(--gate)}#sk small{color:var(--dim);margin-left:5px}
 #act{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
@@ -69,6 +69,8 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 #sb{overflow:auto;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 #sb h3{font-size:15px;margin:14px 0 2px;color:var(--gold)}#sb p{margin:8px 0;color:#c3c4ba;font-size:15px}
 .it{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #26313a}.it>div{flex:1;min-width:0;line-height:1.4}.it small{display:block;color:var(--dim);font-size:13px}.it button{min-height:38px;padding:0 10px;font-size:14px;flex:none}
+.ask{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ask input{flex:1 1 150px;width:auto}.ask button{font-size:14px;padding:0 10px}.ask .on{border-color:var(--gate);color:var(--gate)}.ask .bad,.it .bad{border-color:var(--red);color:var(--red)}
+.card{border:1px solid var(--line);border-radius:8px;padding:4px 12px 8px;margin:8px 0;background:#131b22}.said{margin:4px 0!important;font-size:14px!important;overflow-wrap:anywhere}
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;width:100%;margin-top:8px}
 .err{color:var(--red)!important;min-height:1.6em;margin:8px 0 0!important}
 #code{font:700 20px/1.6 ui-monospace,Consolas,monospace;color:var(--gold);user-select:all;text-align:center;margin:0}
@@ -108,7 +110,7 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 <div id="dlg" class="sheet" hidden role="dialog"><header id="sh1"></header><div id="sb"></div></div>
 
 <div id="stop" class="cover veil" hidden><div class="box">
-  <h2 id="sh"></h2><p id="sp"></p><div class="row"><button class="go" id="again">在這裡繼續</button></div>
+  <h2 id="sh"></h2><p id="stx"></p><div class="row"><button class="go" id="again">在這裡繼續</button></div>
 </div></div>
 
 <script>
@@ -118,7 +120,7 @@ var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var URL_=LOCAL?'ws://localhost:8799/ws':'wss://lt-mud.yenshijeng.workers.dev/ws';
 var HOST='https://lunatalk.ai',KEY='mud.code.v1',ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var $=function(i){return document.getElementById(i)};
-var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null;
+var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null,adm=null,man=null,AF={who:'',why:'',t:'30分',ann:'',nm:'',key:''},rep='';
 
 /* ---------- 角色碼：本機＋LunaTalk 頁面各存一份 ---------- */
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
@@ -163,14 +165,21 @@ function on(m){
   else if(m.t==='st'){
     st=m;foe=m.foe;bar('hp','hpt','生命',m.hp,m.mhp);bar('mpb','mpt','法力',m.mp,m.mmp);bar('stb','stt','體力',m.st,m.mst);$('xp').style.width=m.exp/m.need*100+'%';
     $('bf').textContent=(m.bf||[]).join('・');$('flee').hidden=!foe;$('game').classList.toggle('fight',!!foe);pad();mark();skbar();if(win==='role')draw()}
-  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill'].indexOf(win)>=0)draw()}
+  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill'].indexOf(win)>=0)draw();else if(win==='sys')late();else if(win==='admin'&&!m.role)open_('role')}
   else if(m.t==='shop'){shopD=m;open_('shop')}
   else if(m.t==='train'){trainD=m;open_('train')}
-  else if(m.t==='online'){online=m.names;if(win==='sys')draw()}
+  else if(m.t==='online'){online=m.names;if(win==='sys')late()}
+  else if(m.t==='admin'){adm=m;late()}
+  else if(m.t==='info'){man=m;late()}
   else if(m.t==='err')bad(m);
 }
+/* 正在打字就先不重畫，離開輸入框再畫 */
+var stale=false;function late(){if(win!=='sys'&&win!=='admin')return;var a=document.activeElement;if(a&&a.tagName==='INPUT'&&$('sb').contains(a)){stale=true;return}draw()}
+$('sb').addEventListener('focusout',function(){if(stale)setTimeout(function(){if(stale){stale=false;late()}},250)});
+function halt(t,s,b){stopped=true;drop();lamp('',t);$('login').hidden=true;shut();$('sh').textContent=t;$('stx').textContent=s;$('again').textContent=b;$('stop').hidden=false}
 function bad(m){
-  if(m.code==='taken'){stopped=true;drop();lamp('','已在別處登入');$('sh').textContent='已在別處登入';$('sp').textContent='同一個角色在另一個分頁或裝置上線了。';$('stop').hidden=false;return}
+  if(m.code==='banned'||m.code==='kicked'){halt(m.code==='banned'?'角色已封鎖':'你被請出遊戲了',m.s,'再試一次');return}
+  if(m.code==='taken'){halt('已在別處登入','同一個角色在另一個分頁或裝置上線了。','在這裡繼續');return}
   if(m.code==='closed'){if(ws)lost(ws);return}
   if(inGame&&(m.code==='need_name'||m.code==='no_char')){inGame=false;code='';put('')}
   if(!inGame){if(m.code==='need_name'&&!name)m.s='';if(m.code==='need_cls'){login(m.s);setMode('cls');return}login(m.s)}
@@ -208,7 +217,7 @@ function shut(){win='';$('dlg').hidden=true}
 function row(t,d,bs){var r=el('div','it'),l=el('div','',t);if(d)l.appendChild(el('small','',d));r.appendChild(l);(bs||[]).forEach(function(b){if(b)r.appendChild(b)});return r}
 function draw(){
   var h=$('sh1'),b=$('sb'),top=b.dataset.w===win?b.scrollTop:0;h.textContent='';b.textContent='';b.dataset.w=win;
-  if(win==='shop'||win==='train')h.appendChild(el('b','',win==='shop'?shopD.name:'找導師'));else{TAB.forEach(function(t){h.appendChild(btn(t[1],function(){open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
+  if(win==='shop'||win==='train')h.appendChild(el('b','',win==='shop'?shopD.name:'找導師'));else{TAB.concat(me&&me.role?[['admin','管理']]:[]).forEach(function(t){h.appendChild(btn(t[1],function(){if(t[0]==='admin')cmd('管理');open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
   h.appendChild(btn('關閉',shut));if(!me)return;
   var A=function(x){b.appendChild(x)};
   if(win==='role'){
@@ -225,7 +234,13 @@ function draw(){
   }else if(win==='sys'){
     A(el('h3','','角色碼'));A(el('p','','換手機或電腦時，用這組碼接回角色。它就像鑰匙，不要給別人。'));var c=el('p','',pretty(code));c.id='code';A(c);
     var r=el('div','box row'),cp=btn('複製',function(){(navigator.clipboard?navigator.clipboard.writeText(pretty(code)):Promise.reject()).then(function(){cp.textContent='已複製'},function(){getSelection().selectAllChildren($('code'));cp.textContent='請長按上面的碼複製'})}),sure=false,ot=btn('換角色',function(){if(!sure){sure=true;ot.textContent='碼抄好了，確定換';return}logout()});r.appendChild(cp);r.appendChild(ot);r.style.display='flex';r.style.gap='8px';A(r);
-    A(el('h3','','線上 '+online.length+' 人'));A(el('p','',online.join('、')));
+    A(el('h3','','線上 '+online.length+' 人'));
+    online.forEach(function(n){if(n===name){A(row(n,'你自己'));return}var hid=(me.hide||[]).indexOf(n.toLowerCase())>=0;
+      A(row(n,hid?'已隱藏他說的話':'',[btn(hid?'取消隱藏':'隱藏他的話',function(){cmd((hid?'取消隱藏 ':'隱藏 ')+n)}),btn('檢舉',function(){rep=rep===n?'':n;draw()},rep===n?'bad':'')]));
+      if(rep===n){var q=el('div','ask');['辱罵騷擾','洗頻廣告','名字不當','其他'].forEach(function(w){q.appendChild(btn(w,function(){cmd('檢舉 '+n+' '+w);rep='';draw()}))});A(el('p','said','選一個原因就會送出，管理員會看到他最近說的話。'));A(q)}});
+    (me.hide||[]).filter(function(k){return !online.some(function(n){return n.toLowerCase()===k})}).forEach(function(k){A(row(k,'不在線上，已隱藏他說的話',[btn('取消隱藏',function(){cmd('取消隱藏 '+k)})]))});
+    if(!me.role){if(AF.key===true){var kf=el('form','ask'),ki=fld('','管理密碼','');ki.type='password';ki.autocomplete='off';kf.appendChild(ki);kf.appendChild(el('button','','認證'));kf.onsubmit=function(e){e.preventDefault();var v=ki.value.trim();ki.value='';ki.blur();AF.key='';if(v)cmd('認證 '+v);draw()};A(kf)}else A(btn('我是管理員',function(){AF.key=true;draw();$('sb').querySelector('input').focus()},'link'))}
+  }else if(win==='admin'){admin(A);
   }else if(win==='shop'){
     A(row('你有的錢',me.money));A(el('h3','','買'));shopD.list.forEach(function(i){var x=btn(i.c,function(){cmd('買 '+i.n)});x.disabled=i.no;A(row(i.n,i.d,[x]))});
     var L=me.inv.filter(function(i){return i.sell});if(L.length)A(el('h3','','賣'));L.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[btn('賣 '+i.sell+' 銅',function(){cmd('賣 '+i.n)})]))});
@@ -234,12 +249,39 @@ function draw(){
   }
   b.scrollTop=top;
 }
-function logout(){drop();inGame=false;code='';name='';cls='';sch=[];me=st=null;put('');shut();$('log').textContent='';$('name').value='';mode='name';login('')}
+function fld(k,ph,v){var i=el('input');i.placeholder=ph;i.setAttribute('aria-label',ph);i.value=v;i.maxLength=100;i.autocomplete='off';if(k)i.oninput=function(){AF[k]=i.value};return i}
+function sure(x,f){return btn(x,function(e){var b=e.target;if(b.dataset.s)f();else{b.dataset.s=1;b.textContent='確定'+x}},'bad')}
+function tm(t){var d=new Date(t),z=function(n){return(n<10?'0':'')+n};return z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function look(n){AF.who=n;cmd('查 '+n);$('sb').scrollTop=0}
+function admin(A){
+  if(!adm){A(el('p','','讀取中……'));return}
+  var f=el('form','ask');f.appendChild(fld('who','角色名字（離線的也查得到）',AF.who));f.appendChild(el('button','','查詢'));f.onsubmit=function(e){e.preventDefault();document.activeElement.blur();if(AF.who.trim())cmd('查 '+AF.who.trim())};A(f);
+  if(man){var c=el('div','card'),n=man.name;c.appendChild(row(n+(man.role?'（'+(man.role>1?'管理員':'副管理員')+'）':''),man.d+(man.reports?'，被檢舉過 '+man.reports+' 次':''),[btn('收起',function(){man=null;draw()})]));
+    man.sans.forEach(function(s){c.appendChild(row(s.k+'，剩 '+s.left,s.why+'（'+s.by+'）',[btn(s.undo,function(){cmd(s.undo+' '+n)})]))});
+    man.said.forEach(function(x){c.appendChild(el('p','said',x))});
+    if(n!==name&&man.role<adm.role){
+      var t=el('div','ask');['10分','30分','2小時','1天'].concat(adm.role>1?['7天','永久']:[]).forEach(function(x){t.appendChild(btn(x,function(){AF.t=x;draw()},AF.t===x?'on':''))});c.appendChild(t);
+      var w=el('div','ask');w.appendChild(fld('why','原因，對方會看到',AF.why));c.appendChild(w);
+      var g=el('div','ask'),go=function(k){return function(){cmd(k+' '+n+' '+AF.t+' '+AF.why);AF.why=''}};
+      g.appendChild(btn('禁言',go('禁言')));g.appendChild(btn('關進天牢',go('天牢')));g.appendChild(btn('踢出',function(){cmd('踢出 '+n+' '+AF.why);AF.why=''}));if(adm.role>1)g.appendChild(sure('封鎖',go('封鎖')));g.appendChild(btn('前往',function(){cmd('前往 '+n);shut()}));c.appendChild(g);
+      if(adm.role>1){var h=el('form','ask');h.appendChild(fld('nm','改成新名字',AF.nm));h.appendChild(el('button','','改名'));h.onsubmit=function(e){e.preventDefault();document.activeElement.blur();if(AF.nm.trim()){cmd('改名 '+n+' '+AF.nm.trim());AF.nm=''}};h.appendChild(sure(man.role?'免職':'任命',function(){cmd((man.role?'免職 ':'任命 ')+n)}));c.appendChild(h)}
+    }A(c)}
+  A(el('h3','','待處理的檢舉 '+adm.reports.length+' 件'));if(!adm.reports.length)A(el('p','','目前沒有。'));
+  adm.reports.forEach(function(q){A(row(q.name+'：'+q.why,tm(q.at)+'，'+q.by+'檢舉',[btn('查看',function(){look(q.name)}),btn('結案',function(){cmd('結案 '+q.id)})]));q.log.forEach(function(x){A(el('p','said',x))})});
+  A(el('h3','','處分中 '+adm.sans.length+' 件'));if(!adm.sans.length)A(el('p','','目前沒有。'));
+  adm.sans.forEach(function(s){A(row(s.name+'　'+s.k+'，剩 '+s.left,s.why+'（'+s.by+'）',[btn('查看',function(){look(s.name)})]))});
+  A(el('h3','','全服公告'));var a=el('form','ask');a.appendChild(fld('ann','所有在線上的人都會看到',AF.ann));a.appendChild(el('button','','發布'));a.onsubmit=function(e){e.preventDefault();document.activeElement.blur();if(AF.ann.trim()){cmd('公告 '+AF.ann.trim());AF.ann='';draw()}};A(a);
+  A(el('h3','','線上 '+adm.online.length+' 人'));adm.online.forEach(function(o){A(row(o.name,o.d,[btn('查看',function(){look(o.name)})]))});
+  var k=el('div','ask');k.appendChild(btn('前往天牢',function(){cmd('前往 天牢');shut()}));k.appendChild(btn('回到原處',function(){cmd('回去');shut()}));k.appendChild(btn('重新整理',function(){cmd('管理')}));A(k);
+  A(el('h3','','管理人員'));adm.staff.forEach(function(o){A(row(o.name,o.role,[btn('查看',function(){look(o.name)})]))});
+  A(el('h3','','最近紀錄'));adm.log.forEach(function(l){A(el('p','said',tm(l.at)+'　'+l.s))});
+}
+function logout(){adm=man=null;drop();inGame=false;code='';name='';cls='';sch=[];me=st=null;put('');shut();$('log').textContent='';$('name').value='';mode='name';login('')}
 var stick=true;$('log').addEventListener('scroll',function(){var l=this;stick=l.scrollHeight-l.scrollTop-l.clientHeight<40});
 if(window.ResizeObserver)new ResizeObserver(function(){if(stick)$('log').scrollTop=$('log').scrollHeight}).observe($('log'));
 function say(ch,s){
   var l=$('log'),end=stick,p=document.createElement('p');
-  p.className='c-'+ch;p.textContent=(ch==='閒聊'?'［閒聊］':'')+s;l.appendChild(p);
+  p.className='c-'+ch;p.textContent=(ch==='閒聊'||ch==='公告'||ch==='管理'?'［'+ch+'］':'')+s;l.appendChild(p);
   while(l.childElementCount>300)l.firstChild.remove();if(end){l.scrollTop=l.scrollHeight;stick=true}
 }
 
@@ -248,7 +290,7 @@ document.querySelectorAll('#pad [data-d]').forEach(function(b){b.onclick=functio
 document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cmd(b.dataset.c)}});
 function hint(){$('in').placeholder=chan==='指令'?'例如：殺 大老鼠、施放 火焰箭':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
 $('chan').onclick=function(){chan={房間:'閒聊',閒聊:'指令',指令:'房間'}[chan];$('chan').textContent=chan;hint()};hint();
-var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體)$|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉)\s/i;
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
 $('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
   if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':'說 ')+v))$('in').value=''};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win){shut();return}if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
