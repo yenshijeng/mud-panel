@@ -16,34 +16,37 @@ button:disabled{opacity:.28;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gate);outline-offset:1px}
 input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px;width:100%;min-width:0}
 [hidden]{display:none!important}
-#game{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);max-width:1080px;margin:auto}
-#top{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#game{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,1fr);max-width:1080px;margin:auto}
+#top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;padding:6px 12px;border-bottom:1px solid var(--line)}
 #lamp{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
 #lamp.on{background:var(--green)}#lamp.wait{background:var(--gold)}
-#who{font-weight:700;white-space:nowrap}
-#hpbox{flex:1;min-width:0}
-.bar{height:8px;background:#0b0f13;border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
-#exp i{background:var(--gate)}#exp{height:3px;margin-top:3px}
-#hpt{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#who{font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#who small{font-weight:400;color:var(--dim);margin-left:8px}
+#bars{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;line-height:1.5}
+.bar{height:6px;background:#0b0f13;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .25s}
+#mpb{background:#6f9fe0}#stb{background:var(--gold)}#exp{grid-column:1/-1;height:2px}#xp{background:var(--gate)}
+#bf{grid-column:1/-1;font-size:12px;color:var(--gate)}
 #menu{min-height:36px;padding:0 10px;font-size:14px}
-#room{padding:10px 14px;border-bottom:1px solid var(--line);max-height:38vh;overflow:auto}
+#room{padding:10px 14px;border-bottom:1px solid var(--line);max-height:34vh;overflow:auto}
 #zn{font-size:13px;color:var(--dim)}
 #rn{margin:0;font-size:20px;line-height:1.4;color:var(--gate)}
 #rd{margin:2px 0 8px;font-size:15px;color:#c3c4ba}
 #ents{display:flex;flex-wrap:wrap;gap:6px}
 #ents button,#ents span{font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:6px}
 #ents button{border-color:#6b4a3f}
+#ents button.act{border-color:var(--gold);color:var(--gold)}#ents i{font-style:normal;color:var(--dim);font-size:14px;align-self:center}#ents .help{border-color:var(--gold)}
 #ents button.npc{border-color:#5d5170;color:#cdb8e0}#ents button.gate{border-color:var(--gate);color:var(--gate)}
 #ents button.foe{border-color:var(--red);background:#38231f}
 #ents small{color:var(--dim);font-variant-numeric:tabular-nums}
 #ents span{color:var(--gold);padding:0 4px}#ents span.off{color:var(--dim)}
 #log{overflow-y:auto;padding:8px 14px;font-size:15px;overscroll-behavior:contain}
 #log p{margin:0 0 2px;overflow-wrap:anywhere}
-.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}
+.c-受傷{color:#e07a5f}.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}
+#sk{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}#sk:empty{display:none}
+#sk button{flex:none;font-size:15px;min-height:40px;padding:0 10px}#sk button.on{border-color:var(--gate);color:var(--gate)}#sk small{color:var(--dim);margin-left:5px}
 #act{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
-#pad{display:grid;grid-template:repeat(3,44px)/repeat(3,48px);gap:4px}
-#pad button{padding:0;font-weight:700}
+#pad{display:grid;grid-template:repeat(3,40px)/repeat(3,48px);gap:4px}
+#pad button{padding:0;min-height:40px;font-weight:700}
 #pad [data-d="北"]{grid-area:1/2}#pad [data-d="西"]{grid-area:2/1}#pad [data-d="東"]{grid-area:2/3}#pad [data-d="南"]{grid-area:3/2}#pad [data-c="看"]{grid-area:2/2;border-color:transparent;background:none;color:var(--dim)}
 #cmds{display:grid;gap:6px;align-content:center}
 #cmds #flee{border-color:var(--red)}
@@ -60,27 +63,35 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 .box .row{display:flex;gap:8px;margin-top:10px}.box .row button{flex:1}
 .go{background:var(--gate);border-color:var(--gate);color:#0d1417;font-weight:700}
 .go:active{background:#a5dce0}
+.cls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cls button{text-align:left;padding:8px 10px;line-height:1.4}.cls small{display:block;color:var(--dim);font-size:13px}.cls .on{border-color:var(--gate);background:#1d3338}.cls button:disabled{opacity:.35}
+.sheet{position:fixed;inset:auto 0 0;margin:auto;max-width:560px;max-height:82%;background:#18212a;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;display:flex;flex-direction:column;z-index:4}
+.sheet header{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line)}.sheet header b{flex:1;padding:8px}.sheet header button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--dim);padding:0 10px}.sheet header .on{color:var(--ink);border-color:var(--gate)}
+#sb{overflow:auto;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+#sb h3{font-size:15px;margin:14px 0 2px;color:var(--gold)}#sb p{margin:8px 0;color:#c3c4ba;font-size:15px}
+.it{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #26313a}.it>div{flex:1;min-width:0;line-height:1.4}.it small{display:block;color:var(--dim);font-size:13px}.it button{min-height:38px;padding:0 10px;font-size:14px;flex:none}
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;width:100%;margin-top:8px}
 .err{color:var(--red)!important;min-height:1.6em;margin:8px 0 0!important}
 #code{font:700 20px/1.6 ui-monospace,Consolas,monospace;color:var(--gold);user-select:all;text-align:center;margin:0}
+@media(max-width:759px){.fight #rd,.fight #zn{display:none}.fight #room{max-height:22vh}.fight #rn{font-size:17px;margin-bottom:4px}}
 @media(min-width:760px){
  #game{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 340px}
  #top{grid-column:1/-1}#room{grid-area:2/2/3/3;border:0;border-left:1px solid var(--line);max-height:none}
- #log{grid-area:2/1/4/2}#act{grid-area:3/2/5/3;border-left:1px solid var(--line)}#say{grid-area:4/1;padding-top:8px}
+ #log{grid-area:2/1/3/2}#sk{grid-area:3/1}#act{grid-area:3/2/5/3;border-left:1px solid var(--line)}#say{grid-area:4/1;padding-top:8px}
+ .sheet{inset:0 0 0 auto;margin:0;width:460px;max-height:none;border-radius:0;border-width:0 0 0 1px}
 }
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
 <main id="game">
-  <header id="top"><span id="lamp" role="img" aria-label="未連線"></span><span id="who"></span>
-    <div id="hpbox"><div class="bar"><i id="hp"></i></div><div class="bar" id="exp"><i id="xp"></i></div></div>
-    <span id="hpt"></span><button id="menu">選單</button></header>
+  <header id="top"><span id="lamp" role="img" aria-label="未連線"></span><span id="who"></span><button id="menu">角色</button>
+    <div id="bars"><div><span id="hpt">生命</span><div class="bar"><i id="hp"></i></div></div><div><span id="mpt">法力</span><div class="bar"><i id="mpb"></i></div></div><div><span id="stt">體力</span><div class="bar"><i id="stb"></i></div></div><div class="bar" id="exp"><i id="xp"></i></div></div><div id="bf"></div></header>
   <section id="room"><div id="zn"></div><h2 id="rn"></h2><p id="rd"></p><div id="ents"></div></section>
   <section id="log" aria-live="polite"></section>
+  <div id="sk"></div>
   <section id="act">
     <div id="pad"><button data-d="北">北</button><button data-d="西">西</button><button data-c="看">看</button><button data-d="東">東</button><button data-d="南">南</button></div>
-    <div id="cmds"><button id="flee" data-c="逃跑" hidden>逃跑</button><button data-c="誰">線上名單</button></div>
+    <div id="cmds"><button id="flee" data-c="逃跑" hidden>逃跑</button><button id="bag">背包</button><button id="skb">技能</button></div>
   </section>
   <form id="say"><button type="button" id="chan" title="切換頻道">房間</button><input id="in" maxlength="110" autocomplete="off" enterkeyhint="send" aria-label="說話或輸入指令"><button>送出</button></form>
 </main>
@@ -88,17 +99,13 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 <div id="login" class="cover"><form class="box">
   <h1>時空之門</h1><p id="lp">取個名字就能進場，不用註冊。</p>
   <input id="name" maxlength="20" autocomplete="off">
+  <div id="cp"><div class="cls" id="cl"></div><div id="sp" hidden><p id="spn">選兩個法術系，相剋的兩系不能同時學。</p><div class="cls" id="sc"></div></div></div>
   <p class="err" id="le" role="alert"></p>
   <button class="go" id="enter" style="width:100%">進入</button>
   <button type="button" class="link" id="swap">我有角色碼</button>
 </form></div>
 
-<div id="dlg" class="cover veil" hidden><div class="box">
-  <h2>角色碼</h2><p>換手機或電腦時，用這組碼接回角色。它就像鑰匙，不要給別人。</p>
-  <p id="code"></p>
-  <div class="row"><button id="copy">複製</button><button id="out">換角色</button></div>
-  <div class="row"><button class="go" id="close">回遊戲</button></div>
-</div></div>
+<div id="dlg" class="sheet" hidden role="dialog"><header id="sh1"></header><div id="sb"></div></div>
 
 <div id="stop" class="cover veil" hidden><div class="box">
   <h2 id="sh"></h2><p id="sp"></p><div class="row"><button class="go" id="again">在這裡繼續</button></div>
@@ -111,7 +118,7 @@ var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var URL_=LOCAL?'ws://localhost:8799/ws':'wss://lt-mud.yenshijeng.workers.dev/ws';
 var HOST='https://lunatalk.ai',KEY='mud.code.v1',ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var $=function(i){return document.getElementById(i)};
-var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0;
+var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null;
 
 /* ---------- 角色碼：本機＋LunaTalk 頁面各存一份 ---------- */
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
@@ -127,7 +134,7 @@ function connect(){
   clearTimeout(retryT);if(stopped||!code)return;drop();
   lamp('wait','連線中');var w=ws=new WebSocket(URL_);
   openT=setTimeout(function(){if(ws===w&&w.readyState===0)lost(w)},12000);
-  w.onopen=function(){if(ws!==w)return;clearTimeout(openT);w.send(JSON.stringify({t:'hello',v:1,code:code,name:name,restore:restore}));beat()};
+  w.onopen=function(){if(ws!==w)return;clearTimeout(openT);w.send(JSON.stringify({t:'hello',v:1,code:code,name:name,restore:restore,cls:cls||undefined,sch:sch}));beat()};
   w.onmessage=function(e){if(ws!==w)return;if(e.data==='pong'){clearTimeout(pongT);pongT=0;return}
     var a;try{a=JSON.parse(e.data)}catch(x){return}a.forEach(on)};
   w.onclose=function(){lost(w)};w.onerror=function(){};
@@ -150,60 +157,117 @@ function cmd(x){if(!ws||ws.readyState!==1||!inGame){say('系統','還沒連上�
 
 /* ---------- 收到主機訊息 ---------- */
 function on(m){
-  if(m.t==='welcome'){tries=fails=0;inGame=true;restore=false;name=m.name;put(code);$('who').textContent=m.name;lamp('on','已連線');$('login').hidden=true;up({t:'in'})}
+  if(m.t==='welcome'){tries=fails=0;inGame=true;restore=false;name=m.name;put(code);lamp('on','已連線');$('login').hidden=true;up({t:'in'})}
   else if(m.t==='room'){room=m;drawRoom()}
   else if(m.t==='txt')say(m.ch,m.s);
   else if(m.t==='st'){
-    foe=m.foe;$('hp').style.width=Math.max(0,m.hp/m.mhp*100)+'%';$('xp').style.width=m.exp/m.need*100+'%';
-    $('hpt').textContent=m.lv+' 級　'+Math.max(0,m.hp)+'/'+m.mhp;$('flee').hidden=!foe;pad();mark()}
-  else if(m.t==='online')$('menu').title='線上 '+m.names.length+' 人';
+    st=m;foe=m.foe;bar('hp','hpt','生命',m.hp,m.mhp);bar('mpb','mpt','法力',m.mp,m.mmp);bar('stb','stt','體力',m.st,m.mst);$('xp').style.width=m.exp/m.need*100+'%';
+    $('bf').textContent=(m.bf||[]).join('・');$('flee').hidden=!foe;$('game').classList.toggle('fight',!!foe);pad();mark();skbar();if(win==='role')draw()}
+  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill'].indexOf(win)>=0)draw()}
+  else if(m.t==='shop'){shopD=m;open_('shop')}
+  else if(m.t==='train'){trainD=m;open_('train')}
+  else if(m.t==='online'){online=m.names;if(win==='sys')draw()}
   else if(m.t==='err')bad(m);
 }
 function bad(m){
   if(m.code==='taken'){stopped=true;drop();lamp('','已在別處登入');$('sh').textContent='已在別處登入';$('sp').textContent='同一個角色在另一個分頁或裝置上線了。';$('stop').hidden=false;return}
   if(m.code==='closed'){if(ws)lost(ws);return}
   if(inGame&&(m.code==='need_name'||m.code==='no_char')){inGame=false;code='';put('')}
-  if(!inGame){if(m.code==='need_name'&&!name)m.s='';login(m.s)}
+  if(!inGame){if(m.code==='need_name'&&!name)m.s='';if(m.code==='need_cls'){login(m.s);setMode('cls');return}login(m.s)}
 }
 function pad(){document.querySelectorAll('#pad [data-d]').forEach(function(b){b.disabled=!room||room.exits.indexOf(b.dataset.d)<0||!!foe})}
 function mark(){document.querySelectorAll('#ents button[data-m]').forEach(function(b){b.classList.toggle('foe',!!foe&&+b.dataset.m===foe.id)})}
 function drawRoom(){
   $('zn').textContent=room.zone;$('rn').textContent=room.name;$('rd').textContent=room.desc;var e=$('ents');e.textContent='';
   room.mobs.forEach(function(m){var b=document.createElement('button');b.dataset.m=m.id;b.textContent=m.name;b.setAttribute('aria-label','攻擊'+m.name);
-    var s=document.createElement('small');s.textContent=m.pct+'%';b.appendChild(s);b.onclick=function(){cmd('kill #'+m.id)};e.appendChild(b)});
+    var s=document.createElement('small');s.textContent=(m.lv!==undefined?m.lv+' 級 ':'')+(m.pct<100?m.pct+'%':'');b.appendChild(s);b.onclick=function(){cmd('kill #'+m.id)};e.appendChild(b)});
   function add(t,c,x){var b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=function(){cmd(x)};e.appendChild(b)}
-  room.npcs.forEach(function(n){add(n,'npc','交談 '+n)});
+  (room.acts||[]).forEach(function(a){add(a[0],'act',a[1])});
+  (room.npcs||[]).forEach(function(n){add(n,'npc','交談 '+n)});
   room.exits.forEach(function(d){if('北南東西'.indexOf(d)<0)add(d,'gate',d)});
-  room.players.forEach(function(p){var s=document.createElement('span');s.textContent=p.name+(p.off?'（失去連線）':'');if(p.off)s.className='off';e.appendChild(s)});
+  room.players.forEach(function(p){var b=document.createElement('button');b.textContent=p.name;b.className=p.name===help?'help':'';b.style.color=p.off?'var(--dim)':'var(--gold)';var z=document.createElement('small');z.textContent=p.off?'失去連線':(p.cls||'')+' '+p.lv+' 級';b.appendChild(z);
+    b.title='點一下：治療和輔助改成對他施放';b.onclick=function(){help=help===p.name?'':p.name;say('系統',help?'治療和輔助會對'+help+'施放，再點一次取消。':'治療和輔助改回對自己施放。');drawRoom()};e.appendChild(b)});
+  if(help&&!room.players.some(function(p){return p.name===help}))help='';
+  (room.corpses||[]).forEach(function(n){var i=document.createElement('i');i.textContent=n+'的屍體';e.appendChild(i)});
   pad();mark();
 }
+function bar(i,t,n,v,m){v=Math.max(0,v);$(i).style.width=v/m*100+'%';$(t).textContent=n+' '+v+'/'+m}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function btn(x,f,c){var b=el('button',c||'',x);b.onclick=f;return b}
+function castIt(k){cmd('施放 '+k.n+(k.atk?'':help?' '+help:''))}
+function skbar(){
+  var b=$('sk');if(!me||!st)return;var L=me.sk.filter(function(k){return foe?true:!k.atk}).slice().reverse(),pot=me.inv.filter(function(i){return i.use&&(i.n.indexOf('藥水')>0)})[0];
+  var key=JSON.stringify([L.map(function(k){return[k.n,k.c>(k.st?st.st:st.mp),k.n===st.act||(!st.act&&foe&&k.n===me.auto)]}),pot&&pot.q,pot&&pot.n]);if(b.dataset.k===key)return;b.dataset.k=key;b.textContent='';
+  L.forEach(function(k){var x=btn(k.n,function(){castIt(k)},k.n===st.act||(!st.act&&foe&&k.n===me.auto)?'on':'');x.disabled=k.c>(k.st?st.st:st.mp);x.appendChild(el('small','',k.c));b.appendChild(x)});
+  if(pot){var x=btn(pot.n,function(){cmd('喝 '+pot.n)});x.appendChild(el('small','',pot.q));b.appendChild(x)}
+}
+/* ---------- 視窗 ---------- */
+var TAB=[['role','角色'],['bag','背包'],['skill','技能'],['sys','系統']];
+function open_(w){win=w;$('dlg').hidden=false;draw()}
+function shut(){win='';$('dlg').hidden=true}
+function row(t,d,bs){var r=el('div','it'),l=el('div','',t);if(d)l.appendChild(el('small','',d));r.appendChild(l);(bs||[]).forEach(function(b){if(b)r.appendChild(b)});return r}
+function draw(){
+  var h=$('sh1'),b=$('sb'),top=b.dataset.w===win?b.scrollTop:0;h.textContent='';b.textContent='';b.dataset.w=win;
+  if(win==='shop'||win==='train')h.appendChild(el('b','',win==='shop'?shopD.name:'找導師'));else{TAB.forEach(function(t){h.appendChild(btn(t[1],function(){open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
+  h.appendChild(btn('關閉',shut));if(!me)return;
+  var A=function(x){b.appendChild(x)};
+  if(win==='role'){
+    A(row(me.name,me.cls+' '+me.lv+' 級'+(me.sch.length?'，'+me.sch.join('、'):'')));A(row('錢',me.money));A(row('防禦',String(me.armor)));if(st)A(row('升級進度',st.exp+' / '+st.need));
+    A(el('h3','','裝備'));me.eq.forEach(function(q){A(row(q.n+'　'+(q.i||'—'),q.d,[q.i&&btn('卸下',function(){cmd('卸下 '+q.i)})]))});
+  }else if(win==='bag'){
+    A(row('錢',me.money));if(!me.inv.length)A(el('p','','背包是空的。'));
+    me.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[i.eq&&btn('裝備',function(){cmd('裝備 '+i.n)}),i.use&&btn('使用',function(){cmd('喝 '+i.n)}),!i.eq&&!i.use?null:btn('丟掉',function(e){var x=e.target;if(x.dataset.s)cmd('丟掉 '+i.n);else{x.dataset.s=1;x.textContent='確定丟'}})]))});
+  }else if(win==='skill'){
+    A(el('h3','','招式'));if(!me.sk.length)A(el('p','','還沒有招式。到有導師的地方，把技能樹學起來就會出現。'));
+    me.sk.forEach(function(k){A(row(k.n,k.d,[k.atk&&btn(me.auto===k.n?'自動中':'設為自動',function(){cmd('自動 '+(me.auto===k.n?'關':k.n))},me.auto===k.n?'go':''),btn('施放',function(){castIt(k)})]))});
+    A(el('h3','','技能樹'));if(!me.tr.length)A(el('p','','還沒學過。沒學過的技能樹不會累積經驗。'));
+    me.tr.forEach(function(t){A(row(t.n+'　'+t.l+' 級',t.max?'已到目前的上限':t.x>=t.need?'經驗夠了，可以找導師升級':'經驗 '+t.x+' / '+t.need))});
+  }else if(win==='sys'){
+    A(el('h3','','角色碼'));A(el('p','','換手機或電腦時，用這組碼接回角色。它就像鑰匙，不要給別人。'));var c=el('p','',pretty(code));c.id='code';A(c);
+    var r=el('div','box row'),cp=btn('複製',function(){(navigator.clipboard?navigator.clipboard.writeText(pretty(code)):Promise.reject()).then(function(){cp.textContent='已複製'},function(){getSelection().selectAllChildren($('code'));cp.textContent='請長按上面的碼複製'})}),sure=false,ot=btn('換角色',function(){if(!sure){sure=true;ot.textContent='碼抄好了，確定換';return}logout()});r.appendChild(cp);r.appendChild(ot);r.style.display='flex';r.style.gap='8px';A(r);
+    A(el('h3','','線上 '+online.length+' 人'));A(el('p','',online.join('、')));
+  }else if(win==='shop'){
+    A(row('你有的錢',me.money));A(el('h3','','買'));shopD.list.forEach(function(i){var x=btn(i.c,function(){cmd('買 '+i.n)});x.disabled=i.no;A(row(i.n,i.d,[x]))});
+    var L=me.inv.filter(function(i){return i.sell});if(L.length)A(el('h3','','賣'));L.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[btn('賣 '+i.sell+' 銅',function(){cmd('賣 '+i.n)})]))});
+  }else if(win==='train'){
+    A(row('你有的錢',me.money));trainD.list.forEach(function(t){A(el('h3','',t.name));t.trees.forEach(function(k){var x=btn(k.why||('學 '+k.fee),function(){cmd('訓練 '+k.n+' '+t.name)});x.disabled=!!k.why;A(row(k.n+'　'+k.l+' 級',k.l<k.cap?(k.need?'經驗 '+k.x+' / '+k.need+'，':'')+(k.fee==='免費'?'免費':'學費 '+k.fee)+'，教到 '+k.cap+' 級':'這位導師教到 '+k.cap+' 級',[x]))})});
+  }
+  b.scrollTop=top;
+}
+function logout(){drop();inGame=false;code='';name='';cls='';sch=[];me=st=null;put('');shut();$('log').textContent='';$('name').value='';mode='name';login('')}
+var stick=true;$('log').addEventListener('scroll',function(){var l=this;stick=l.scrollHeight-l.scrollTop-l.clientHeight<40});
+if(window.ResizeObserver)new ResizeObserver(function(){if(stick)$('log').scrollTop=$('log').scrollHeight}).observe($('log'));
 function say(ch,s){
-  var l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<60,p=document.createElement('p');
+  var l=$('log'),end=stick,p=document.createElement('p');
   p.className='c-'+ch;p.textContent=(ch==='閒聊'?'［閒聊］':'')+s;l.appendChild(p);
-  while(l.childElementCount>300)l.firstChild.remove();if(end)l.scrollTop=l.scrollHeight;
+  while(l.childElementCount>300)l.firstChild.remove();if(end){l.scrollTop=l.scrollHeight;stick=true}
 }
 
 /* ---------- 操作 ---------- */
 document.querySelectorAll('#pad [data-d]').forEach(function(b){b.onclick=function(){cmd(b.dataset.d)}});
 document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cmd(b.dataset.c)}});
-function hint(){$('in').placeholder=chan==='指令'?'輸入指令，例如：殺 大老鼠':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
+function hint(){$('in').placeholder=chan==='指令'?'例如：殺 大老鼠、施放 火焰箭':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
 $('chan').onclick=function(){chan={房間:'閒聊',閒聊:'指令',指令:'房間'}[chan];$('chan').textContent=chan;hint()};hint();
-var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送)$|^(k|kill|say|chat)\s|^[.']|^(殺|說|閒聊|交談)\s/i;
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體)$|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉)\s/i;
 $('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
   if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':'說 ')+v))$('in').value=''};
-document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win){shut();return}if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
 
 function login(err){stopped=false;$('login').hidden=false;$('enter').disabled=false;$('le').textContent=err||'';lamp('','未連線');setMode(mode)}
-function setMode(m){mode=m;var n=m==='name';$('lp').textContent=n?'取個名字就能進場，不用註冊。':'輸入 16 碼角色碼，接回原本的角色。';$('name').placeholder=n?'名字，2～8 個字':'例如 7KQ4-M2XP-9RTD-8HVA';$('name').setAttribute('aria-label',n?'名字':'角色碼');$('swap').textContent=n?'我有角色碼':'我要建立新角色'}
-$('swap').onclick=function(){$('name').value='';$('le').textContent='';setMode(mode==='name'?'code':'name')};
+var CL=[['war','戰士','生命高，持盾近戰'],['thf','盜賊','敏捷高，常打出爆擊'],['mag','施法者','用法術攻擊和治療'],['brd','音樂家','用樂器攻擊和輔助']];
+var SC=[['fire','火系','1 級起有攻擊'],['water','水系','治療，3 級起有攻擊'],['wind','風系','減傷，9 級起有攻擊'],['lightning','雷系','1 級起有攻擊'],['light','光系','18 級起有減傷'],['dark','闇系','12 級起有攻擊'],['saint','聖系','3 級起有輔助'],['evil','邪系','1 級起有攻擊'],['earth','土系','14 級起有範圍攻擊'],['poison','毒系','1 級起能下毒']];
+var OPP={fire:'water',water:'fire',wind:'lightning',lightning:'wind',light:'dark',dark:'light',saint:'evil',evil:'saint',earth:'poison',poison:'earth'};
+function opt(box,L,on,no,f){box.textContent='';L.forEach(function(c){var b=el('button',on(c[0])?'on':'',c[1]);b.type='button';b.appendChild(el('small','',c[2]));b.disabled=no(c[0]);b.onclick=function(){f(c[0]);pick()};box.appendChild(b)})}
+function pick(){opt($('cl'),CL,function(k){return cls===k},function(){return false},function(k){cls=k;if(k!=='mag')sch=[]});$('sp').hidden=cls!=='mag';
+  opt($('sc'),SC,function(k){return sch.indexOf(k)>=0},function(k){return sch.indexOf(k)<0&&(sch.length>=2||sch.indexOf(OPP[k])>=0)},function(k){var i=sch.indexOf(k);i>=0?sch.splice(i,1):sch.push(k)})}
+function setMode(m){mode=m;var c=m==='code';$('lp').textContent=c?'輸入 16 碼角色碼，接回原本的角色。':m==='cls'?'這個角色還沒有職業，選好就能進場。':'取個名字、選個職業就能進場，不用註冊。';$('name').hidden=m==='cls';$('cp').hidden=c;$('name').placeholder=c?'例如 7KQ4-M2XP-9RTD-8HVA':'名字，2～8 個字';$('name').setAttribute('aria-label',c?'角色碼':'名字');$('swap').textContent=c?'我要建立新角色':'我有角色碼';pick()}
+$('swap').onclick=function(){$('name').value='';$('le').textContent='';setMode(mode==='code'?'name':'code')};
 $('login').firstElementChild.onsubmit=function(e){e.preventDefault();var v=$('name').value.trim();
-  if(mode==='code'){v=norm(v);if(!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(v)){$('le').textContent='角色碼要 16 碼。';return}code=v;name='';restore=true}
+  if(mode!=='code'){if(!cls){$('le').textContent='請選一個職業。';return}if(cls==='mag'&&sch.length!==2){$('le').textContent='施法者要選兩個法術系。';return}}
+  if(mode==='cls'){restore=false}else if(mode==='code'){v=norm(v);if(!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(v)){$('le').textContent='角色碼要 16 碼。';return}code=v;name='';cls='';sch=[];restore=true}
   else{if(!v){$('le').textContent='請先取個名字。';return}name=v;restore=false;code=newCode()}
   $('enter').disabled=true;$('le').textContent='';tries=fails=0;connect()};
-$('menu').onclick=function(){$('code').textContent=pretty(code);$('copy').textContent='複製';$('out').textContent='換角色';sure=false;$('dlg').hidden=false};
-$('close').onclick=function(){$('dlg').hidden=true};
-$('copy').onclick=function(){var c=pretty(code);(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){$('copy').textContent='已複製'},function(){getSelection().selectAllChildren($('code'));$('copy').textContent='請長按上面的碼複製'})};
-var sure=false;$('out').onclick=function(){if(!sure){sure=true;$('out').textContent='碼抄好了，確定換';return}drop();inGame=false;code='';put('');$('dlg').hidden=true;$('log').textContent='';$('name').value='';mode='name';login('')};
+$('menu').onclick=function(){open_('role')};$('bag').onclick=function(){win==='bag'?shut():open_('bag')};$('skb').onclick=function(){win==='skill'?shut():open_('skill')};
 $('again').onclick=function(){$('stop').hidden=true;stopped=false;tries=0;connect()};
 
 /* ---------- 啟動 ---------- */
