@@ -45,7 +45,7 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 #ents span{color:var(--gold);padding:0 4px}#ents span.off{color:var(--dim)}
 #log{overflow-y:auto;padding:8px 14px;font-size:15px;overscroll-behavior:contain}
 #log p{margin:0 0 2px;overflow-wrap:anywhere}
-.c-受傷{color:#e07a5f}.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-隊伍{color:#a9d18e}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}.c-公告{color:#10151a;background:var(--gold);border-radius:4px;padding:2px 8px;margin:4px 0!important}.c-管理{color:#9fc3f0}
+.c-受傷{color:#e07a5f}.c-人物{color:#cdb8e0}.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-隊伍{color:#a9d18e}.c-委託{color:#f0c987}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}.c-公告{color:#10151a;background:var(--gold);border-radius:4px;padding:2px 8px;margin:4px 0!important}.c-管理{color:#9fc3f0}
 #sk{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}#sk:empty{display:none}
 #sk button{flex:none;font-size:15px;min-height:40px;padding:0 10px}#sk button.on{border-color:var(--gate);color:var(--gate)}#sk small{color:var(--dim);margin-left:5px}
 #act{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
@@ -69,7 +69,7 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 .go:active{background:#a5dce0}
 .cls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.cls button{text-align:left;padding:8px 10px;line-height:1.4}.cls small{display:block;color:var(--dim);font-size:13px}.cls .on{border-color:var(--gate);background:#1d3338}.cls button:disabled{opacity:.35}
 .sheet{position:fixed;inset:auto 0 0;margin:auto;max-width:560px;max-height:82%;background:#18212a;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;display:flex;flex-direction:column;z-index:4}
-.sheet header{display:flex;gap:4px;padding:8px 8px 0;border-bottom:1px solid var(--line)}.sheet header b{flex:1;padding:8px}.sheet header b:empty{padding:0}.sheet header button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--dim);padding:0 clamp(4px,1.7vw,10px);white-space:nowrap}.sheet header .on{color:var(--ink);border-color:var(--gate)}
+.sheet header{display:flex;gap:4px;padding:8px 8px 0;overflow-x:auto;scrollbar-width:none;flex:none;border-bottom:1px solid var(--line)}.sheet header b{flex:1;padding:8px}.sheet header b:empty{padding:0}.sheet header button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--dim);padding:0 clamp(4px,1.7vw,10px);white-space:nowrap}.sheet header button{flex:none}.sheet header button:last-child{position:sticky;right:0;background:#18212a}.sheet header .on{color:var(--ink);border-color:var(--gate)}
 #sb{overflow:auto;padding:4px 14px calc(14px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
 #sb h3{font-size:15px;margin:14px 0 2px;color:var(--gold)}#sb p{margin:8px 0;color:#c3c4ba;font-size:15px}
 .it{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #26313a}.it>div{flex:1;min-width:0;line-height:1.4}.it small{display:block;color:var(--dim);font-size:13px}.it button{min-height:38px;padding:0 10px;font-size:14px;flex:none}
@@ -78,6 +78,7 @@ input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-heig
 .link{background:none;border:0;color:var(--dim);text-decoration:underline;width:100%;margin-top:8px}
 .err{color:var(--red)!important;min-height:1.6em;margin:8px 0 0!important}
 #code{font:700 20px/1.6 ui-monospace,Consolas,monospace;color:var(--gold);user-select:all;text-align:center;margin:0}
+@media(max-width:400px){.sheet header{gap:2px}.sheet header button{font-size:14.5px;padding:0 4px}}
 @media(max-width:759px){.fight #rd,.fight #zn{display:none}.fight #room{max-height:22vh}.fight #rn{font-size:17px;margin-bottom:4px}}
 @media(min-width:760px){
  #game{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 340px}
@@ -126,7 +127,7 @@ var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var URL_=LOCAL?'ws://localhost:8799/ws':'wss://lt-mud.yenshijeng.workers.dev/ws';
 var HOST='https://lunatalk.ai',KEY='mud.code.v1',ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var $=function(i){return document.getElementById(i)};
-var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null,adm=null,man=null,pty={list:[]},ptyK='',askT=0,AF={who:'',why:'',t:'30分',ann:'',nm:'',key:''},rep='';
+var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null,boardD=null,joinD=null,adm=null,man=null,pty={list:[]},ptyK='',askT=0,AF={who:'',why:'',t:'30分',ann:'',nm:'',key:''},rep='';
 
 /* ---------- 角色碼：本機＋LunaTalk 頁面各存一份 ---------- */
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
@@ -171,9 +172,11 @@ function on(m){
   else if(m.t==='st'){
     st=m;foe=m.foe;bar('hp','hpt','生命',m.hp,m.mhp);bar('mpb','mpt','法力',m.mp,m.mmp);bar('stb','stt','體力',m.st,m.mst);$('xp').style.width=m.exp/m.need*100+'%';
     $('bf').textContent=(m.bf||[]).join('・');$('flee').hidden=!foe;$('game').classList.toggle('fight',!!foe);pad();mark();skbar();if(win==='role')draw()}
-  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill'].indexOf(win)>=0)draw();else if(win==='sys')late();else if(win==='admin'&&!m.role)open_('role')}
+  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill','quest'].indexOf(win)>=0)draw();else if(win==='sys')late();else if(win==='admin'&&!m.role)open_('role')}
   else if(m.t==='shop'){shopD=m;open_('shop')}
   else if(m.t==='train'){trainD=m;open_('train')}
+  else if(m.t==='board'){boardD=m;open_('board')}
+  else if(m.t==='join'){joinD=m;open_('join')}
   else if(m.t==='online'){online=m.names;if(win==='sys'||win==='team')late()}
   else if(m.t==='party'){var had=pty.list.length;pty=m;ptybar();if(!m.list.length&&chan==='隊伍')setChan('房間');else if(m.list.length&&!had&&chan==='房間')setChan('隊伍');var pk=JSON.stringify([m.lead,m.f,m.list.map(function(x){return[x.name,x.lead,x.lv,x.at,x.here,x.off,x.gone]})]);if(pk!==ptyK){ptyK=pk;if(win==='team')late()}}
   else if(m.t==='ask'){clearTimeout(askT);$('ask').hidden=!m.name;if(m.name){$('askt').textContent=m.name+'（'+m.cls+' '+m.lv+' 級）邀請你組隊';askT=setTimeout(function(){$('ask').hidden=true},60000)}}
@@ -202,7 +205,7 @@ function drawRoom(){
   (room.acts||[]).forEach(function(a){add(a[0],'act',a[1])});
   (room.npcs||[]).forEach(function(n){add(n,'npc','交談 '+n)});
   room.exits.forEach(function(d){if('北南東西'.indexOf(d)<0)add(d,'gate',d)});
-  room.players.forEach(function(p){var b=document.createElement('button');b.textContent=p.name;b.className=p.name===help?'help':'';b.style.color=p.off?'var(--dim)':'var(--gold)';var z=document.createElement('small');z.textContent=p.off?'失去連線':(p.cls||'')+' '+p.lv+' 級';b.appendChild(z);
+  room.players.forEach(function(p){var b=document.createElement('button');b.textContent=p.name;b.className=p.name===help?'help':'';b.style.color=p.off?'var(--dim)':'var(--gold)';var z=document.createElement('small');z.textContent=p.off?'失去連線':(p.title?'「'+p.title+'」':'')+(p.cls||'')+' '+p.lv+' 級';b.appendChild(z);
     b.title='點一下：治療和輔助改成對他施放';b.onclick=function(){aim(p.name)};e.appendChild(b)});
   if(help&&!room.players.some(function(p){return p.name===help}))help='';ptybar();
   (room.corpses||[]).forEach(function(n){var i=document.createElement('i');i.textContent=n+'的屍體';e.appendChild(i)});
@@ -223,17 +226,17 @@ function skbar(){
   if(pot){var x=btn(pot.n,function(){cmd('喝 '+pot.n)});x.appendChild(el('small','',pot.q));b.appendChild(x)}
 }
 /* ---------- 視窗 ---------- */
-var TAB=[['role','角色'],['bag','背包'],['skill','技能'],['team','隊伍'],['sys','系統']];
+var TAB=[['role','角色'],['bag','背包'],['skill','技能'],['team','隊伍'],['quest','委託'],['sys','系統']];
 function open_(w){win=w;$('dlg').hidden=false;draw()}
 function shut(){win='';$('dlg').hidden=true}
 function row(t,d,bs){var r=el('div','it'),l=el('div','',t);if(d)l.appendChild(el('small','',d));r.appendChild(l);(bs||[]).forEach(function(b){if(b)r.appendChild(b)});return r}
 function draw(){
   var h=$('sh1'),b=$('sb'),top=b.dataset.w===win?b.scrollTop:0;h.textContent='';b.textContent='';b.dataset.w=win;
-  if(win==='shop'||win==='train')h.appendChild(el('b','',win==='shop'?shopD.name:'找導師'));else{TAB.concat(me&&me.role?[['admin','管理']]:[]).forEach(function(t){h.appendChild(btn(t[1],function(){if(t[0]==='admin')cmd('管理');open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
+  if({shop:1,train:1,board:1,join:1}[win])h.appendChild(el('b','',{shop:shopD&&shopD.name,train:'找導師',board:'告示牌',join:'轉職'}[win]));else{TAB.concat(me&&me.role?[['admin','管理']]:[]).forEach(function(t){h.appendChild(btn(t[1],function(){if(t[0]==='admin')cmd('管理');open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
   h.appendChild(btn('關閉',shut));if(!me)return;
   var A=function(x){b.appendChild(x)};
   if(win==='role'){
-    A(row(me.name,me.cls+' '+me.lv+' 級'+(me.sch.length?'，'+me.sch.join('、'):'')));A(row('錢',me.money));A(row('防禦',String(me.armor)));if(st)A(row('升級進度',st.exp+' / '+st.need));
+    A(row((me.title?'「'+me.title+'」':'')+me.name,me.cls+' '+me.lv+' 級'+(me.sch.length?'，'+me.sch.join('、'):'')));A(row('錢',me.money));A(row('防禦',String(me.armor)));if(st)A(row('升級進度',st.exp+' / '+st.need));
     A(el('h3','','裝備'));me.eq.forEach(function(q){A(row(q.n+'　'+(q.i||'—'),q.d,[q.i&&btn('卸下',function(){cmd('卸下 '+q.i)})]))});
   }else if(win==='bag'){
     A(row('錢',me.money));if(!me.inv.length)A(el('p','','背包是空的。'));
@@ -243,6 +246,15 @@ function draw(){
     me.sk.forEach(function(k){A(row(k.n,k.d,[k.atk&&btn(me.auto===k.n?'自動中':'設為自動',function(){cmd('自動 '+(me.auto===k.n?'關':k.n))},me.auto===k.n?'go':''),btn('施放',function(){castIt(k)})]))});
     A(el('h3','','技能樹'));if(!me.tr.length)A(el('p','','還沒學過。沒學過的技能樹不會累積經驗。'));
     me.tr.forEach(function(t){A(row(t.n+'　'+t.l+' 級',t.max?'已到目前的上限':t.x>=t.need?'經驗夠了，可以找導師升級':'經驗 '+t.x+' / '+t.need))});
+  }else if(win==='quest'){
+    var ql=me.q||[];if(!ql.length)A(el('p','','目前沒有接委託。有委託的人物，會在他所在的地方多出一個「委託」按鈕；各城的告示牌也能接打怪懸賞。'));
+    ql.forEach(function(q){A(row(q.n,q.d,[sure('放棄',function(){cmd('放棄 '+q.id)})]))});if(me.qd)A(el('p','','已經完成 '+me.qd+' 件劇情委託。'));
+  }else if(win==='board'){
+    if(boardD.now)A(row('進行中：'+boardD.now.mob,boardD.now.k+' / '+boardD.now.n+' 隻。接新的會換掉這一張。'));A(el('h3','','適合你的懸賞'));
+    boardD.list.forEach(function(b){A(row('打倒 '+b.n+' 隻'+b.mob+'（'+b.lv+' 級）',b.at+'。報酬 '+b.exp+' 經驗、'+b.money,[btn('接下',function(){cmd('接懸賞 '+b.mob)})]))});
+  }else if(win==='join'){
+    A(el('p','','轉職只能選一次，不能反悔。轉職後技能樹上限提高到 40 級，並學會專屬招式。'));
+    joinD.list.forEach(function(j){A(row(j.n,j.d+'招式：'+j.sk.join('、')+'。',[j.ok?sure('轉職',function(){cmd('轉職 '+j.n);shut()}):null]));A(el('p','said',j.from+'，需要：'+j.need.map(function(x){return(x.ok?'✓ ':'✗ ')+x.d}).join('　')))});
   }else if(win==='team'){
     var L2=pty.list,boss=pty.lead,inp=function(n){return L2.some(function(m){return m.name===n})};
     if(!L2.length)A(el('p','','還沒有隊伍。邀請同一個地方或線上的人，對方同意就成隊，最多 5 人。同隊的人在同一個房間打怪，經驗和錢會一起分，每多一人經驗多 10%。'));
@@ -312,7 +324,7 @@ function setChan(c){chan=c;$('chan').textContent=c;hint()}
 function hint(){$('in').placeholder=chan==='隊伍'?'只有隊友看得到':chan==='指令'?'例如：殺 大老鼠、施放 火焰箭':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
 $('chan').onclick=function(){setChan({房間:pty.list.length?'隊伍':'閒聊',隊伍:'閒聊',閒聊:'指令',指令:'房間'}[chan])};hint();
 $('asky').onclick=function(){cmd('同意');$('ask').hidden=true};$('askn').onclick=function(){cmd('拒絕');$('ask').hidden=true};
-var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨|委託|告示牌|轉職|達米亞城|依利凡雅城|亞理斯城|海理西斯港|下水道|爬上去|下樓|上樓|鐵柵)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|委託|接懸賞|放棄|轉職|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
 $('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
   if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':chan==='隊伍'?'隊伍 ':'說 ')+v))$('in').value=''};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win){shut();return}if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
