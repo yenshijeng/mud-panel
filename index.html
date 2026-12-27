@@ -127,7 +127,7 @@ var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 var URL_=LOCAL?'ws://localhost:8799/ws':'wss://lt-mud.yenshijeng.workers.dev/ws';
 var HOST='https://lunatalk.ai',KEY='mud.code.v1',ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var $=function(i){return document.getElementById(i)};
-var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null,boardD=null,joinD=null,adm=null,man=null,pty={list:[]},ptyK='',askT=0,AF={who:'',why:'',t:'30分',ann:'',nm:'',key:''},rep='';
+var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0,online=[],me=null,st=null,win='',help='',cls='',sch=[],shopD=null,trainD=null,boardD=null,joinD=null,svc={},adm=null,man=null,pty={list:[]},ptyK='',askT=0,AF={who:'',why:'',t:'30分',ann:'',nm:'',key:''},rep='';
 
 /* ---------- 角色碼：本機＋LunaTalk 頁面各存一份 ---------- */
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
@@ -172,11 +172,12 @@ function on(m){
   else if(m.t==='st'){
     st=m;foe=m.foe;bar('hp','hpt','生命',m.hp,m.mhp);bar('mpb','mpt','法力',m.mp,m.mmp);bar('stb','stt','體力',m.st,m.mst);$('xp').style.width=m.exp/m.need*100+'%';
     $('bf').textContent=(m.bf||[]).join('・');$('flee').hidden=!foe;$('game').classList.toggle('fight',!!foe);pad();mark();skbar();if(win==='role')draw()}
-  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill','quest'].indexOf(win)>=0)draw();else if(win==='sys')late();else if(win==='admin'&&!m.role)open_('role')}
+  else if(m.t==='me'){me=m;var w=$('who');w.textContent=m.name;var z=document.createElement('small');z.textContent=m.cls+' '+m.lv+' 級';w.appendChild(z);skbar();if(['role','bag','skill','quest'].indexOf(win)>=0||SVC[win])draw();else if(win==='sys')late();else if(win==='admin'&&!m.role)open_('role')}
   else if(m.t==='shop'){shopD=m;open_('shop')}
   else if(m.t==='train'){trainD=m;open_('train')}
   else if(m.t==='board'){boardD=m;open_('board')}
   else if(m.t==='join'){joinD=m;open_('join')}
+  else if(SVC[m.t]){svc[m.t]=m;open_(m.t)}
   else if(m.t==='online'){online=m.names;if(win==='sys'||win==='team')late()}
   else if(m.t==='party'){var had=pty.list.length;pty=m;ptybar();if(!m.list.length&&chan==='隊伍')setChan('房間');else if(m.list.length&&!had&&chan==='房間')setChan('隊伍');var pk=JSON.stringify([m.lead,m.f,m.list.map(function(x){return[x.name,x.lead,x.lv,x.at,x.here,x.off,x.gone]})]);if(pk!==ptyK){ptyK=pk;if(win==='team')late()}}
   else if(m.t==='ask'){clearTimeout(askT);$('ask').hidden=!m.name;if(m.name){$('askt').textContent=m.name+'（'+m.cls+' '+m.lv+' 級）邀請你組隊';askT=setTimeout(function(){$('ask').hidden=true},60000)}}
@@ -226,13 +227,14 @@ function skbar(){
   if(pot){var x=btn(pot.n,function(){cmd('喝 '+pot.n)});x.appendChild(el('small','',pot.q));b.appendChild(x)}
 }
 /* ---------- 視窗 ---------- */
+var SVC={forge:'強化裝備',bank:'銀行',bless:'法術加持',market:'寄賣'};
 var TAB=[['role','角色'],['bag','背包'],['skill','技能'],['team','隊伍'],['quest','委託'],['sys','系統']];
 function open_(w){win=w;$('dlg').hidden=false;draw()}
 function shut(){win='';$('dlg').hidden=true}
 function row(t,d,bs){var r=el('div','it'),l=el('div','',t);if(d)l.appendChild(el('small','',d));r.appendChild(l);(bs||[]).forEach(function(b){if(b)r.appendChild(b)});return r}
 function draw(){
   var h=$('sh1'),b=$('sb'),top=b.dataset.w===win?b.scrollTop:0;h.textContent='';b.textContent='';b.dataset.w=win;
-  if({shop:1,train:1,board:1,join:1}[win])h.appendChild(el('b','',{shop:shopD&&shopD.name,train:'找導師',board:'告示牌',join:'轉職'}[win]));else{TAB.concat(me&&me.role?[['admin','管理']]:[]).forEach(function(t){h.appendChild(btn(t[1],function(){if(t[0]==='admin')cmd('管理');open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
+  if(SVC[win])h.appendChild(el('b','',SVC[win]));else if({shop:1,train:1,board:1,join:1}[win])h.appendChild(el('b','',{shop:shopD&&shopD.name,train:'找導師',board:'告示牌',join:'轉職'}[win]));else{TAB.concat(me&&me.role?[['admin','管理']]:[]).forEach(function(t){h.appendChild(btn(t[1],function(){if(t[0]==='admin')cmd('管理');open_(t[0])},win===t[0]?'on':''))});h.appendChild(el('b',''))}
   h.appendChild(btn('關閉',shut));if(!me)return;
   var A=function(x){b.appendChild(x)};
   if(win==='role'){
@@ -273,6 +275,26 @@ function draw(){
     (me.hide||[]).filter(function(k){return !online.some(function(n){return n.toLowerCase()===k})}).forEach(function(k){A(row(k,'不在線上，已隱藏他說的話',[btn('取消隱藏',function(){cmd('取消隱藏 '+k)})]))});
     if(!me.role){if(AF.key===true){var kf=el('form','ask'),ki=fld('','管理密碼','');ki.type='password';ki.autocomplete='off';kf.appendChild(ki);kf.appendChild(el('button','','認證'));kf.onsubmit=function(e){e.preventDefault();var v=ki.value.trim();ki.value='';ki.blur();AF.key='';if(v)cmd('認證 '+v);draw()};A(kf)}else A(btn('我是管理員',function(){AF.key=true;draw();$('sb').querySelector('input').focus()},'link'))}
   }else if(win==='admin'){admin(A);
+  }else if(win==='forge'){
+    var fg=svc.forge;A(row('你有的錢',me.money));A(row('礦石',fg.ore+' 個'));A(el('p','','最多強化到 +5。失敗時裝備不會壞，只損失錢和礦石。'));
+    if(!fg.list.length)A(el('p','','你沒有可以強化的裝備。'));
+    fg.list.forEach(function(i){var x=i.to?btn(i.c,function(){cmd('強化 '+i.n)}):null;if(x)x.disabled=i.no;A(row(i.n+(i.on?'（裝備中）':''),i.to?i.d+' → '+i.to.split('，')[i.to.indexOf('，攻擊')>0||i.to.indexOf('用，')>0?1:0]+'。成功率 '+i.pct+'%'+(i.ore?'，礦石 '+i.ore+' 個':''):i.d+'。已經到頂',[x]))});
+  }else if(win==='bank'){
+    var bk=svc.bank,B=function(t,c){return btn(t,function(){cmd(c)})};
+    A(row('身上的錢',me.money,[B('存一半','存錢 一半'),B('全部存','存錢 全部')]));A(row('戶頭',bk.m,bk.has?[B('提一半','提錢 一半'),B('全部提','提錢 全部')]:[]));A(el('p','','存在銀行的錢和東西，倒下也不會掉。'));
+    A(el('h3','','保管箱（'+bk.inv.length+' / '+bk.cap+' 格）'));bk.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[B('取出','取出 '+i.n)]))});
+    if(bk.next)A(row('擴充到 '+bk.to+' 格','',[sure(bk.next,function(){cmd('擴充保管箱')})]));
+    if(me.inv.length)A(el('h3','','背包'));me.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[!i.task&&B('存入','存入 '+i.n)]))});
+  }else if(win==='bless'){
+    var bl=svc.bless;A(row('你有的錢',me.money));A(el('p','','每種持續 30 分鐘，倒下也不會消失。可以同時擁有三種，和招式的同類效果取高的，不疊加。'));
+    bl.list.forEach(function(i){var x=btn(bl.cost,function(){cmd('加持 '+i.n)});x.disabled=bl.no;A(row(i.n,i.d+(i.left?'。還剩 '+i.left+' 分鐘':''),[x]))});
+  }else if(win==='market'){
+    var mk=svc.market;A(row('你有的錢',me.money));if(mk.has)A(row('賣掉的錢',mk.due+'（已扣一成手續費）',[btn('領款',function(){cmd('領款')})]));
+    A(el('h3','','大家寄賣的東西'));if(!mk.list.length)A(el('p','','架上目前是空的。'));
+    mk.list.forEach(function(i){var x=sure(i.c,function(){cmd('買下 '+i.id)});x.disabled=i.no;A(row(i.n,i.d+'。'+i.by+'寄賣',[x]))});
+    A(el('h3','','我寄賣的（'+mk.mine.length+' / '+mk.per+'）'));mk.mine.forEach(function(i){A(row(i.n,i.sold?'賣掉了，等你領款':'開價 '+i.c,[!i.sold&&btn('收回',function(){cmd('下架 '+i.id)})]))});
+    if(me.inv.length&&mk.mine.length<mk.per){A(el('h3','','從背包寄賣'));var pf=el('div','ask'),pi=fld('pr','先填價錢，單位是銀',AF.pr||'');pi.inputMode='numeric';pi.maxLength=5;pf.appendChild(pi);A(pf);
+      me.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[!i.task&&btn('寄賣一個',function(){if(!/^[1-9]\d*$/.test(AF.pr||'')){pi.focus();return}cmd('上架 '+i.n+' '+AF.pr)})]))})}
   }else if(win==='shop'){
     A(row('你有的錢',me.money));A(el('h3','','買'));shopD.list.forEach(function(i){var x=btn(i.c,function(){cmd('買 '+i.n)});x.disabled=i.no;A(row(i.n,i.d,[x]))});
     var L=me.inv.filter(function(i){return i.sell});if(L.length)A(el('h3','','賣'));L.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[btn('賣 '+i.sell+' 銅',function(){cmd('賣 '+i.n)})]))});
@@ -324,7 +346,7 @@ function setChan(c){chan=c;$('chan').textContent=c;hint()}
 function hint(){$('in').placeholder=chan==='隊伍'?'只有隊友看得到':chan==='指令'?'例如：殺 大老鼠、施放 火焰箭':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
 $('chan').onclick=function(){setChan({房間:pty.list.length?'隊伍':'閒聊',隊伍:'閒聊',閒聊:'指令',指令:'房間'}[chan])};hint();
 $('asky').onclick=function(){cmd('同意');$('ask').hidden=true};$('askn').onclick=function(){cmd('拒絕');$('ask').hidden=true};
-var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨|委託|告示牌|轉職|達米亞城|依利凡雅城|亞理斯城|海理西斯港|下水道|爬上去|下樓|上樓|鐵柵)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|委託|接懸賞|放棄|轉職|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨|委託|告示牌|轉職|點歌|銀行|加持|強化|寄賣|領款|擴充保管箱|達米亞城|依利凡雅城|亞理斯城|海理西斯港|下水道|爬上去|下樓|上樓|鐵柵)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|委託|接懸賞|放棄|轉職|存錢|提錢|存入|取出|加持|強化|上架|下架|買下|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
 $('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
   if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':chan==='隊伍'?'隊伍 ':'說 ')+v))$('in').value=''};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win){shut();return}if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
