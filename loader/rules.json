@@ -1,0 +1,15 @@
+{
+ "cardFormat": "mmd",
+ "pageMode": "classic",
+ "mountLayer": "under",
+ "mountTrigger": "[[MUD_PANEL]]",
+ "rules": [
+  {
+   "id": "mud-panel",
+   "name": "時空之門載入器",
+   "find": "[[MUD_PANEL]]",
+   "replace": "<span hidden></span><img src=\"data:,\" alt=\"\" style=\"display:none\" onerror=\"this.onerror=null;window.MUD_LOADER=1;if(!window.MUDP&&!document.getElementById('mud-ld')){var s=document.createElement('script');s.id='mud-ld';s.src='https://yenshijeng.github.io/mud-panel/loader/loader.js?v='+Math.floor(Date.now()/600000);s.onload=s.onerror=function(){s.remove()};document.head.appendChild(s)}\">",
+   "enabled": true
+  }
+ ]
+}

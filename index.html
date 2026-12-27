@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<title>時空之門</title>
+<style>
+:root{--bg:#10151a;--pane:#18202700;--line:#2c3841;--ink:#e6e1d3;--dim:#94a0a4;--gate:#7fc4c9;--gold:#e0b463;--red:#e07a5f;--green:#8fbf7f;--btn:#1f2a32}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{background:var(--btn);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:active{background:#2b3a44}
+button:disabled{opacity:.28;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gate);outline-offset:1px}
+input{background:#0b0f13;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 12px;width:100%;min-width:0}
+[hidden]{display:none!important}
+#game{height:100%;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);max-width:1080px;margin:auto}
+#top{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#lamp{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
+#lamp.on{background:var(--green)}#lamp.wait{background:var(--gold)}
+#who{font-weight:700;white-space:nowrap}
+#hpbox{flex:1;min-width:0}
+.bar{height:8px;background:#0b0f13;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);transition:width .25s}
+#exp i{background:var(--gate)}#exp{height:3px;margin-top:3px}
+#hpt{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#menu{min-height:36px;padding:0 10px;font-size:14px}
+#room{padding:10px 14px;border-bottom:1px solid var(--line);max-height:38vh;overflow:auto}
+#rn{margin:0;font-size:20px;line-height:1.4;color:var(--gate)}
+#rd{margin:2px 0 8px;font-size:15px;color:#c3c4ba}
+#ents{display:flex;flex-wrap:wrap;gap:6px}
+#ents button,#ents span{font-size:15px;min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:6px}
+#ents button{border-color:#6b4a3f}
+#ents button.foe{border-color:var(--red);background:#38231f}
+#ents small{color:var(--dim);font-variant-numeric:tabular-nums}
+#ents span{color:var(--gold);padding:0 4px}#ents span.off{color:var(--dim)}
+#log{overflow-y:auto;padding:8px 14px;font-size:15px;overscroll-behavior:contain}
+#log p{margin:0 0 2px;overflow-wrap:anywhere}
+.c-戰鬥{color:#e8a48f}.c-系統{color:var(--dim)}.c-閒聊{color:var(--gold)}.c-房間{color:var(--ink)}.c-自己{color:var(--gate)}
+#act{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:8px 12px;border-top:1px solid var(--line)}
+#pad{display:grid;grid-template:repeat(3,44px)/repeat(3,48px);gap:4px}
+#pad button{padding:0;font-weight:700}
+#pad [data-d="北"]{grid-area:1/2}#pad [data-d="西"]{grid-area:2/1}#pad [data-d="東"]{grid-area:2/3}#pad [data-d="南"]{grid-area:3/2}#pad [data-c="看"]{grid-area:2/2;border-color:transparent;background:none;color:var(--dim)}
+#cmds{display:grid;gap:6px;align-content:center}
+#cmds #flee{border-color:var(--red)}
+#chan{color:var(--gold)}
+#say{display:flex;gap:6px;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#say button{white-space:nowrap}
+.cover{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;overflow:auto;z-index:5}
+.cover.veil{background:#0a0e12d9}
+.box{width:min(400px,100%)}
+.veil .box{background:#18212a;border:1px solid var(--line);border-radius:10px;padding:18px}
+.box h1{font-size:34px;margin:0;color:var(--gate);letter-spacing:.12em}
+.box h2{font-size:18px;margin:0 0 8px}
+.box p{margin:6px 0 14px;color:#c3c4ba;font-size:15px}
+.box .row{display:flex;gap:8px;margin-top:10px}.box .row button{flex:1}
+.go{background:var(--gate);border-color:var(--gate);color:#0d1417;font-weight:700}
+.go:active{background:#a5dce0}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;width:100%;margin-top:8px}
+.err{color:var(--red)!important;min-height:1.6em;margin:8px 0 0!important}
+#code{font:700 20px/1.6 ui-monospace,Consolas,monospace;color:var(--gold);user-select:all;text-align:center;margin:0}
+@media(min-width:760px){
+ #game{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 340px}
+ #top{grid-column:1/-1}#room{grid-area:2/2/3/3;border:0;border-left:1px solid var(--line);max-height:none}
+ #log{grid-area:2/1/4/2}#act{grid-area:3/2/5/3;border-left:1px solid var(--line)}#say{grid-area:4/1;padding-top:8px}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main id="game">
+  <header id="top"><span id="lamp" role="img" aria-label="未連線"></span><span id="who"></span>
+    <div id="hpbox"><div class="bar"><i id="hp"></i></div><div class="bar" id="exp"><i id="xp"></i></div></div>
+    <span id="hpt"></span><button id="menu">選單</button></header>
+  <section id="room"><h2 id="rn"></h2><p id="rd"></p><div id="ents"></div></section>
+  <section id="log" aria-live="polite"></section>
+  <section id="act">
+    <div id="pad"><button data-d="北">北</button><button data-d="西">西</button><button data-c="看">看</button><button data-d="東">東</button><button data-d="南">南</button></div>
+    <div id="cmds"><button id="flee" data-c="逃跑" hidden>逃跑</button><button data-c="誰">線上名單</button></div>
+  </section>
+  <form id="say"><button type="button" id="chan" title="切換頻道">房間</button><input id="in" maxlength="110" autocomplete="off" enterkeyhint="send" aria-label="說話或輸入指令"><button>送出</button></form>
+</main>
+
+<div id="login" class="cover"><form class="box">
+  <h1>時空之門</h1><p id="lp">取個名字就能進場，不用註冊。</p>
+  <input id="name" maxlength="20" autocomplete="off">
+  <p class="err" id="le" role="alert"></p>
+  <button class="go" id="enter" style="width:100%">進入</button>
+  <button type="button" class="link" id="swap">我有角色碼</button>
+</form></div>
+
+<div id="dlg" class="cover veil" hidden><div class="box">
+  <h2>角色碼</h2><p>換手機或電腦時，用這組碼接回角色。它就像鑰匙，不要給別人。</p>
+  <p id="code"></p>
+  <div class="row"><button id="copy">複製</button><button id="out">換角色</button></div>
+  <div class="row"><button class="go" id="close">回遊戲</button></div>
+</div></div>
+
+<div id="stop" class="cover veil" hidden><div class="box">
+  <h2 id="sh"></h2><p id="sp"></p><div class="row"><button class="go" id="again">在這裡繼續</button></div>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var URL_=LOCAL?'ws://localhost:8799/ws':'wss://lt-mud.chicofy.workers.dev/ws';
+var HOST='https://lunatalk.ai',KEY='mud.code.v1',ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var $=function(i){return document.getElementById(i)};
+var ws=null,code='',name='',restore=false,inGame=false,stopped=false,tries=0,retryT=0,pingT=0,pongT=0,openT=0,seq=0,foe=null,room=null,chan='房間',mode='name',fails=0;
+
+/* ---------- 角色碼：本機＋LunaTalk 頁面各存一份 ---------- */
+function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function put(c){try{c?localStorage.setItem(KEY,c):localStorage.removeItem(KEY)}catch(e){} up({t:'code',code:c})}
+function up(m){if(parent===window)return;m.src='mud-panel';try{parent.postMessage(m,LOCAL?'*':HOST)}catch(e){}}
+function norm(s){return String(s||'').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/[IL]/g,'1').replace(/O/g,'0')}
+function newCode(){var b=crypto.getRandomValues(new Uint8Array(16)),s='';for(var i=0;i<16;i++)s+=ABC[b[i]&31];return s}
+function pretty(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
+
+/* ---------- 連線 ---------- */
+function lamp(c,t){$('lamp').className=c;$('lamp').setAttribute('aria-label',t)}
+function connect(){
+  clearTimeout(retryT);if(stopped||!code)return;drop();
+  lamp('wait','連線中');var w=ws=new WebSocket(URL_);
+  openT=setTimeout(function(){if(ws===w&&w.readyState===0)lost(w)},12000);
+  w.onopen=function(){if(ws!==w)return;clearTimeout(openT);w.send(JSON.stringify({t:'hello',v:1,code:code,name:name,restore:restore}));beat()};
+  w.onmessage=function(e){if(ws!==w)return;if(e.data==='pong'){clearTimeout(pongT);pongT=0;return}
+    var a;try{a=JSON.parse(e.data)}catch(x){return}a.forEach(on)};
+  w.onclose=function(){lost(w)};w.onerror=function(){};
+}
+function drop(){clearInterval(pingT);clearTimeout(pongT);clearTimeout(openT);pongT=0;if(ws){var w=ws;ws=null;try{w.close()}catch(e){}}}
+function lost(w){
+  if(ws!==w)return;drop();if(stopped)return;
+  lamp('wait','重新連線中');fails++;
+  if(inGame&&fails===1)say('系統','連線中斷，正在接回……');
+  if(!inGame&&fails>=2){login('連不到主機，請確認網路後再按一次。');return}
+  retryT=setTimeout(connect,Math.min(15000,1000*Math.pow(2,tries++)));
+}
+function ping(){if(!ws||ws.readyState!==1||pongT)return;var w=ws;ws.send('ping');pongT=setTimeout(function(){lost(w)},10000)}
+function beat(){clearInterval(pingT);pingT=setInterval(ping,25000)}
+function wake(){if(stopped||!code||!inGame)return;if(!ws||ws.readyState>1){tries=0;connect()}else ping()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)wake()});
+addEventListener('online',wake);addEventListener('pageshow',wake);
+addEventListener('offline',function(){if(ws)lost(ws)});
+function cmd(x){if(!ws||ws.readyState!==1||!inGame){say('系統','還沒連上，這個動作沒有送出。');return false}ws.send(JSON.stringify({t:'cmd',n:++seq,x:x}));return true}
+
+/* ---------- 收到主機訊息 ---------- */
+function on(m){
+  if(m.t==='welcome'){tries=fails=0;inGame=true;restore=false;name=m.name;put(code);$('who').textContent=m.name;lamp('on','已連線');$('login').hidden=true;up({t:'in'})}
+  else if(m.t==='room'){room=m;drawRoom()}
+  else if(m.t==='txt')say(m.ch,m.s);
+  else if(m.t==='st'){
+    foe=m.foe;$('hp').style.width=Math.max(0,m.hp/m.mhp*100)+'%';$('xp').style.width=m.exp/m.need*100+'%';
+    $('hpt').textContent=m.lv+' 級　'+Math.max(0,m.hp)+'/'+m.mhp;$('flee').hidden=!foe;pad();mark()}
+  else if(m.t==='online')$('menu').title='線上 '+m.names.length+' 人';
+  else if(m.t==='err')bad(m);
+}
+function bad(m){
+  if(m.code==='taken'){stopped=true;drop();lamp('','已在別處登入');$('sh').textContent='已在別處登入';$('sp').textContent='同一個角色在另一個分頁或裝置上線了。';$('stop').hidden=false;return}
+  if(m.code==='closed'){if(ws)lost(ws);return}
+  if(inGame&&(m.code==='need_name'||m.code==='no_char')){inGame=false;code='';put('')}
+  if(!inGame){if(m.code==='need_name'&&!name)m.s='';login(m.s)}
+}
+function pad(){document.querySelectorAll('#pad [data-d]').forEach(function(b){b.disabled=!room||room.exits.indexOf(b.dataset.d)<0||!!foe})}
+function mark(){document.querySelectorAll('#ents button').forEach(function(b){b.classList.toggle('foe',!!foe&&+b.dataset.m===foe.id)})}
+function drawRoom(){
+  $('rn').textContent=room.name;$('rd').textContent=room.desc;var e=$('ents');e.textContent='';
+  room.mobs.forEach(function(m){var b=document.createElement('button');b.dataset.m=m.id;b.textContent=m.name;b.setAttribute('aria-label','攻擊'+m.name);
+    var s=document.createElement('small');s.textContent=m.pct+'%';b.appendChild(s);b.onclick=function(){cmd('kill #'+m.id)};e.appendChild(b)});
+  room.players.forEach(function(p){var s=document.createElement('span');s.textContent=p.name+(p.off?'（失去連線）':'');if(p.off)s.className='off';e.appendChild(s)});
+  pad();mark();
+}
+function say(ch,s){
+  var l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<60,p=document.createElement('p');
+  p.className='c-'+ch;p.textContent=(ch==='閒聊'?'［閒聊］':'')+s;l.appendChild(p);
+  while(l.childElementCount>300)l.firstChild.remove();if(end)l.scrollTop=l.scrollHeight;
+}
+
+/* ---------- 操作 ---------- */
+document.querySelectorAll('#pad [data-d]').forEach(function(b){b.onclick=function(){cmd(b.dataset.d)}});
+document.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){cmd(b.dataset.c)}});
+function hint(){$('in').placeholder=chan==='指令'?'輸入指令，例如：殺 大老鼠':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
+$('chan').onclick=function(){chan={房間:'閒聊',閒聊:'指令',指令:'房間'}[chan];$('chan').textContent=chan;hint()};hint();
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|north|south|east|west|北|南|東|西|看|誰|逃跑)$|^(k|kill|say|chat)\s|^[.']|^(殺|說|閒聊)\s/i;
+$('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
+  if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':'說 ')+v))$('in').value=''};
+document.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
+
+function login(err){stopped=false;$('login').hidden=false;$('enter').disabled=false;$('le').textContent=err||'';lamp('','未連線');setMode(mode)}
+function setMode(m){mode=m;var n=m==='name';$('lp').textContent=n?'取個名字就能進場，不用註冊。':'輸入 16 碼角色碼，接回原本的角色。';$('name').placeholder=n?'名字，2～8 個字':'例如 7KQ4-M2XP-9RTD-8HVA';$('name').setAttribute('aria-label',n?'名字':'角色碼');$('swap').textContent=n?'我有角色碼':'我要建立新角色'}
+$('swap').onclick=function(){$('name').value='';$('le').textContent='';setMode(mode==='name'?'code':'name')};
+$('login').firstElementChild.onsubmit=function(e){e.preventDefault();var v=$('name').value.trim();
+  if(mode==='code'){v=norm(v);if(!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(v)){$('le').textContent='角色碼要 16 碼。';return}code=v;name='';restore=true}
+  else{if(!v){$('le').textContent='請先取個名字。';return}name=v;restore=false;code=newCode()}
+  $('enter').disabled=true;$('le').textContent='';tries=fails=0;connect()};
+$('menu').onclick=function(){$('code').textContent=pretty(code);$('copy').textContent='複製';$('out').textContent='換角色';sure=false;$('dlg').hidden=false};
+$('close').onclick=function(){$('dlg').hidden=true};
+$('copy').onclick=function(){var c=pretty(code);(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){$('copy').textContent='已複製'},function(){getSelection().selectAllChildren($('code'));$('copy').textContent='請長按上面的碼複製'})};
+var sure=false;$('out').onclick=function(){if(!sure){sure=true;$('out').textContent='碼抄好了，確定換';return}drop();inGame=false;code='';put('');$('dlg').hidden=true;$('log').textContent='';$('name').value='';mode='name';login('')};
+$('again').onclick=function(){$('stop').hidden=true;stopped=false;tries=0;connect()};
+
+/* ---------- 啟動 ---------- */
+addEventListener('message',function(e){if(e.source!==parent||(!LOCAL&&e.origin!==HOST)||!e.data||e.data.src!=='mud-host')return;
+  if(e.data.t==='init'&&!code&&!ws&&/^[0-9A-Z]{16}$/.test(e.data.code||'')){code=e.data.code;connect()}});
+setMode('name');code=get();if(code){$('login').hidden=true;connect()}
+up({t:'hello'});
+})();
+</script>
+</body>
+</html>
