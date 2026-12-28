@@ -242,7 +242,7 @@ function draw(){
     A(el('h3','','裝備'));me.eq.forEach(function(q){A(row(q.n+'　'+(q.i||'—'),q.d,[q.i&&btn('卸下',function(){cmd('卸下 '+q.i)})]))});
   }else if(win==='bag'){
     A(row('錢',me.money));if(!me.inv.length)A(el('p','','背包是空的。'));
-    me.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[i.eq&&btn('裝備',function(){cmd('裝備 '+i.n)}),i.use&&btn('使用',function(){cmd('喝 '+i.n)}),!i.eq&&!i.use?null:btn('丟掉',function(e){var x=e.target;if(x.dataset.s)cmd('丟掉 '+i.n);else{x.dataset.s=1;x.textContent='確定丟'}})]))});
+    me.inv.forEach(function(i){A(row(i.n+(i.q>1?' ×'+i.q:''),i.d,[i.eq&&btn('裝備',function(){cmd('裝備 '+i.n)}),i.off&&btn('副手',function(){cmd('副手 '+i.n)}),i.use&&btn('使用',function(){cmd('喝 '+i.n)}),!i.eq&&!i.use?null:btn('丟掉',function(e){var x=e.target;if(x.dataset.s)cmd('丟掉 '+i.n);else{x.dataset.s=1;x.textContent='確定丟'}})]))});
   }else if(win==='skill'){
     A(el('h3','','招式'));if(!me.sk.length)A(el('p','','還沒有招式。到有導師的地方，把技能樹學起來就會出現。'));
     me.sk.forEach(function(k){A(row(k.n,k.d,[k.atk&&btn(me.auto===k.n?'自動中':'設為自動',function(){cmd('自動 '+(me.auto===k.n?'關':k.n))},me.auto===k.n?'go':''),btn('施放',function(){castIt(k)})]))});
@@ -347,7 +347,7 @@ function setChan(c){chan=c;$('chan').textContent=c;hint()}
 function hint(){$('in').placeholder=chan==='隊伍'?'只有隊友看得到':chan==='指令'?'例如：殺 大老鼠、施放 火焰箭':chan==='閒聊'?'對所有人說':'對這個房間的人說'}
 $('chan').onclick=function(){setChan({房間:pty.list.length?'隊伍':'閒聊',隊伍:'閒聊',閒聊:'指令',指令:'房間'}[chan])};hint();
 $('asky').onclick=function(){cmd('同意');$('ask').hidden=true};$('askn').onclick=function(){cmd('拒絕');$('ask').hidden=true};
-var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨|委託|告示牌|轉職|點歌|銀行|加持|強化|寄賣|領款|擴充保管箱|達米亞城|依利凡雅城|亞理斯城|海理西斯港|下水道|爬上去|下樓|上樓|鐵柵)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|委託|接懸賞|放棄|轉職|選系|存錢|提錢|存入|取出|加持|強化|上架|下架|買下|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
+var CMD=/^(n|s|e|w|l|k|fl|who|look|flee|loot|list|train|north|south|east|west|北|南|東|西|看|誰|逃跑|傳送|商店|導師|撿屍體|取回屍體|刑期|管理|回去|同意|拒絕|協助|離隊|跟隨|停止跟隨|委託|告示牌|轉職|點歌|銀行|加持|強化|寄賣|領款|擴充保管箱|達米亞城|依利凡雅城|亞理斯城|海理西斯港|下水道|爬上去|下樓|上樓|鐵柵)$|^(認證|认证)|^(k|kill|say|chat|c|cast)\s|^[.']|^(殺|說|閒聊|交談|施放|裝備|卸下|喝|使用|買|賣|訓練|自動|丟掉|檢舉|隱藏|取消隱藏|邀請|組隊|隊伍|請離|讓位|委託|接懸賞|放棄|轉職|副手|選系|存錢|提錢|存入|取出|加持|強化|上架|下架|買下|查|禁言|解除禁言|天牢|釋放|踢出|封鎖|解除封鎖|公告|前往|改名|任命|免職|結案)\s/i;
 $('say').onsubmit=function(e){e.preventDefault();var v=$('in').value.trim();if(!v)return;
   if(cmd(chan==='指令'||CMD.test(v)?v:(chan==='閒聊'?'閒聊 ':chan==='隊伍'?'隊伍 ':'說 ')+v))$('in').value=''};
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&win){shut();return}if(e.target.tagName==='INPUT'||!$('login').hidden||!$('dlg').hidden)return;var d={ArrowUp:'北',ArrowDown:'南',ArrowLeft:'西',ArrowRight:'東'}[e.key];if(d&&!e.repeat){e.preventDefault();cmd(d)}});
